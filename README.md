@@ -37,15 +37,15 @@ Use it to inspect the exact JSON shape returned by `GET /api/books/{id}` and
 
 Required tasks:
 - Explore the external service's Swagger UI and define `BookApiResponse` to
-  match the raw JSON response for `GET /api/books/{id}`.
+  match the raw JSON response for `GET /api/books/{id}`. - DONE
 - Design the `ClientException` class yourself, to be used for wrapping errors
-  from the external service.
+  from the external service. - DONE
 - Implement `BookRestClientImpl` using `RestClient.Builder` to fetch one book
-  by ID and all books, mapping each `BookApiResponse` to a `BookDto`.
+  by ID and all books, mapping each `BookApiResponse` to a `BookDto`. - DONE
 - Handle `RestClient` error cases (client errors, server errors, connection
   issues) and rethrow them as `ClientException`. Verify this against at least
-  2-3 of the reserved chaos book IDs (991-993).
-- Keep URLs in configuration, not hardcoded in Java.
+  2-3 of the reserved chaos book IDs (991-993). - DONE ?
+- Keep URLs in configuration, not hardcoded in Java. - DONE ?
 
 Success criteria:
 - The application can fetch one book through `RestClient`.
@@ -56,7 +56,7 @@ Success criteria:
 
 Bonus:
 - Use the rest of the reserved chaos book IDs (99, 994-999) to test your error
-  handling against more failure scenarios (timeouts, malformed responses, etc.).
+  handling against more failure scenarios (timeouts, malformed responses, etc.). - DONE ?
 
 ## Practical Task 2: WebClient
 

@@ -1,32 +1,87 @@
 package com.accenture.externalapis.demo.client;
 
 import com.accenture.externalapis.demo.config.ExternalServiceProperties;
+import com.accenture.externalapis.demo.dto.BookApiResponse;
+import com.accenture.externalapis.demo.dto.BookDto;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.RestClient;
+import org.springframework.web.client.*;
 
-// TODO: Make this class implement BookRestClient.
+import java.util.ArrayList;
+import java.util.List;
+
 @Component
-public class BookRestClientImpl {
+public class BookRestClientImpl implements BookRestClient{
 
-    private RestClient restClient;
+    private final RestClient restClient;
 
     public BookRestClientImpl(RestClient.Builder builder, ExternalServiceProperties properties) {
-        // TODO: Build the RestClient using builder.baseUrl(properties.baseUrl()).build()
-        // and assign it to this.restClient
-        //
-        // Optional/bonus: this service doesn't require auth, but in a real API you would
-        // often also add builder.defaultHeader("Authorization", "Bearer " + token) here.
+        this.restClient = builder
+                .baseUrl(properties.baseUrl())
+                //.defaultHeader("Authorization", "Bearer " + token)
+                .build();
     }
 
-    // TODO: Implement getBook(Long id) - fetch one book from GET /books/{id} as a
-    // BookApiResponse, then map it onto a BookDto (only keep the fields BookDto needs).
-    //
-    // TODO: Handle the main RestClient error cases and rethrow them as ClientException:
-    //  - HttpClientErrorException (4xx, e.g. book not found)
-    //  - HttpServerErrorException (5xx, e.g. the faulty/teapot book)
-    //  - ResourceAccessException (connection refused / timeout - the external service is unreachable)
+    @Override
+    public BookDto getBook(Long id) {
+        BookApiResponse bookResponse;
+        try{
+            bookResponse = restClient.get()
+                    .uri("/books/{id}", id)
+                    .retrieve()
+                    .body(BookApiResponse.class);
+        } catch (HttpClientErrorException.NotFound e) {
+            throw new ClientException("Product not found: " + id, e);
+        } catch (HttpClientErrorException e) {
+            throw new ClientException("Client error: " + e.getStatusCode(), e);
+        }catch (HttpServerErrorException e) {
+            throw new ClientException("External service error: " + e.getStatusCode(), e);
+        }catch (UnknownContentTypeException e){
+            throw new ClientException("Unexpected content type: " + e.getContentType(), e);
+        } catch (ResourceAccessException e){
+            throw new ClientException("External service is unreachable: " + e.getMessage(), e);
+        }
 
-    // TODO: Implement getAllBooks() - fetch all books from GET /books as
-    // BookApiResponse[], then map each one onto a BookDto. Handle the same error
-    // cases as getBook() above.
+        if(bookResponse == null){
+            throw new ClientException("Product with product id : " + id + " is null");
+        }
+        return mapToDto(bookResponse);
+    }
+
+    @Override
+    public List<BookDto> getAllBooks() {
+       List<BookApiResponse> bookApiResponses;
+       List<BookDto> result = new ArrayList<>();
+       try{
+           bookApiResponses = restClient.get()
+                   .uri("/books")
+                   .retrieve()
+                   .body(new ParameterizedTypeReference<List<BookApiResponse>>() {});
+       } catch (HttpClientErrorException.NotFound e) {
+           throw new ClientException("Products not found", e);
+       }catch (HttpClientErrorException e) {
+           throw new ClientException("Client error: " + e.getStatusCode(), e);
+       }catch (HttpServerErrorException e) {
+           throw new ClientException("External service error: " + e.getStatusCode(), e);
+       }catch (UnknownContentTypeException e){
+           throw new ClientException("Unexpected content type: " + e.getContentType(), e);
+       }catch (ResourceAccessException e){
+           throw new ClientException("External service is unreachable: " + e.getMessage(), e);
+       }
+       if(bookApiResponses == null){
+           throw new ClientException("Product list is null");
+       }
+       for (BookApiResponse response: bookApiResponses){
+           result.add(mapToDto(response));
+       }
+
+       return result;
+
+    }
+
+    private BookDto mapToDto(BookApiResponse response){
+        return new BookDto(response.title(), response.author(), response.genre(), response.price(), response.publishedYear());
+    }
+
+
 }
