@@ -62,14 +62,14 @@ Bonus:
 
 Required tasks:
 - Design the `ClientException` class yourself, to be used for wrapping errors
-  from the external service (shared with Task 1, if not already done).
+  from the external service (shared with Task 1, if not already done). - DONE
 - Implement `BookWebClientImpl` using `WebClient.Builder` to fetch one book by
-  ID and all books reactively, mapping each `BookApiResponse` to a `BookDto`.
-- Implement fetching two books in parallel with `Mono.zip()`.
+  ID and all books reactively, mapping each `BookApiResponse` to a `BookDto`. - DONE
+- Implement fetching two books in parallel with `Mono.zip()`. - DONE
 - Handle `WebClient` error cases (response errors, request/connection issues)
   and rethrow them as `ClientException`. Verify this against at least 2-3 of
-  the reserved chaos book IDs (991-993).
-- Do not use `.block()`.
+  the reserved chaos book IDs (991-993). - DONE
+- Do not use `.block()`. - DONE
 
 Success criteria:
 - The application can fetch one book through `WebClient`.
@@ -82,7 +82,7 @@ Success criteria:
 
 Bonus:
 - Use the rest of the reserved chaos book IDs (99, 994-999) to test resilience
-  (retries, timeouts, error mapping) in a non-blocking way.
+  (retries, timeouts, error mapping) in a non-blocking way. - DONE ?
 
 ## Project Structure
 
